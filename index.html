@@ -865,6 +865,19 @@ const RAW = "1:سگ,سنگ|2:زن,گز,زنگ|3:آش,آتش|4:کاخ,خاک|5:ه
 (() => {
 "use strict";
 const tg = window.Telegram?.WebApp || null;
+// keep the game fullscreen: browsers only allow it after a tap, so ask on the first touch and again whenever it drops
+function pallyFullscreen(){
+  try{
+    const el=document.documentElement;
+    if(document.fullscreenElement || document.webkitFullscreenElement) return;
+    const fn=el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if(fn){ const p=fn.call(el); if(p && p.catch) p.catch(()=>{}); }
+  }catch(_){}
+}
+document.addEventListener("pointerdown", pallyFullscreen, {passive:true});
+document.addEventListener("touchend", pallyFullscreen, {passive:true});
+document.addEventListener("click", pallyFullscreen, {passive:true});
+document.addEventListener("fullscreenchange", ()=>{ if(!document.fullscreenElement){ setTimeout(pallyFullscreen, 60); } });
 if (tg) { try { tg.ready(); tg.expand(); } catch(_){} }
 const LEVELS = {};
 RAW.split("|").forEach(part => { const i = part.indexOf(":"); if (i<0) return; const k = part.slice(0,i);
